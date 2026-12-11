@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import re
 import threading
-from typing import Callable, Optional
+from typing import Callable, Literal, Optional
 
 
 @dataclass(frozen=True)
@@ -26,6 +25,7 @@ class Cancelled(Exception):
 
 ProgressFn = Callable[[Progress], None]
 LogFn = Callable[[str], None]
+LogLevel = Literal["info", "warning", "error", "success"]
 
 
 def _noop(_arg: object) -> None:
@@ -36,19 +36,18 @@ class Reporter:
     """Bundles the callbacks so engine code can call report.log(...) without None checks."""
 
     def __init__(self, progress: Optional[ProgressFn] = None, log: Optional[LogFn] = None,
-                 cancel: Optional[threading.Event] = None) -> None:
+                 cancel: Optional[threading.Event] = None, *,
+                 log_entry: Optional[Callable[[str, LogLevel], None]] = None) -> None:
         self.progress = progress or _noop
-        self.log = log or _noop
+        self._log = log or _noop
+        self._log_entry = log_entry
         self.cancel = cancel or threading.Event()
+
+    def log(self, text: str, level: LogLevel = "info") -> None:
+        self._log(text)
+        if self._log_entry is not None:
+            self._log_entry(text, level)
 
     def check_cancel(self) -> None:
         if self.cancel.is_set():
             raise Cancelled("Operation cancelled")
-
-
-_MAC_RE = re.compile(r"\b([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){2})(?::[0-9A-Fa-f]{2}){3}\b")
-
-
-def mask_mac(text: str) -> str:
-    """Keeps the vendor prefix of every MAC address and hides the device part."""
-    return _MAC_RE.sub(lambda m: m.group(1) + ":XX:XX:XX", text)

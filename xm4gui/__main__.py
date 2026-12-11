@@ -15,6 +15,7 @@ def _use_bundled_bridge() -> None:
     for candidate in (base / "rfcomm_bridge", base.parent / "Resources" / "rfcomm_bridge"):
         if candidate.is_file():
             os.environ["XM4_BRIDGE_BIN"] = str(candidate)
+            os.environ["XM4_BACKUP_BRIDGE_BIN"] = str(candidate)
             return
 
 
@@ -30,7 +31,6 @@ def main() -> int:
     app.setApplicationName(t("app_title"))
     app.setWindowIcon(QIcon(str(Path(__file__).resolve().parent / "ui" / "resources" / "icon.png")))
     window = MainWindow()
-    window.resize(620, 760)
     window.show()
     return app.exec()
 

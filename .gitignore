@@ -7,3 +7,5 @@ dist/
 *.log
 .DS_Store
 .venv-universal/
+!firmware/3.0.1/UPG_3.0.1_enc.bin
+!firmware/3.0.1/WH-1000XM4_3.0.1_wireless-start-off_experimental.bin

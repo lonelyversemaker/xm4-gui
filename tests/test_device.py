@@ -4,7 +4,7 @@ import pytest
 from xm4_optimizer.transport.sony_control import BatteryState
 
 from xm4gui.engine import device
-from xm4gui.engine.events import Cancelled, Reporter, mask_mac
+from xm4gui.engine.events import Cancelled, Reporter
 
 MAC = "00:11:22:33:44:55"
 
@@ -61,7 +61,3 @@ def test_wait_for_reconnect_can_be_cancelled(monkeypatch):
     cancel.set()
     with pytest.raises(Cancelled):
         device.wait_for_reconnect(MAC, Reporter(cancel=cancel), initial_delay_s=10)
-
-
-def test_mask_mac():
-    assert mask_mac("connect AC:80:0A:2E:45:80 ch 11") == "connect AC:80:0A:XX:XX:XX ch 11"

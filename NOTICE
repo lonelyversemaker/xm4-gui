@@ -12,3 +12,6 @@ licensed GPL-3.0-or-later:
   - xm4gui/engine/backup.py  ported from tools/backup_nvdm.py
 
 Not affiliated with or endorsed by Sony. Use at your own risk.
+
+packaging/macos/main.swift and packaging/macos/Bridge.swift are adapted from the macOS RFCOMM bridge in
+https://github.com/lonelyversemaker/wh1000xm4-anc-optimizer (GPL-3.0-or-later).

@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
-from xm4_optimizer.transport import rfcomm_socket
-from xm4_optimizer.transport.sony_control import SonyControlClient
+if sys.platform == "win32":
+    from . import windows_devices as rfcomm_socket
+else:
+    from xm4_optimizer.transport import rfcomm_socket
+
+from .control import SonyControlClient
 
 from .events import Reporter
 

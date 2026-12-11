@@ -183,7 +183,7 @@ def flash_firmware(bd_addr: str, fw_bytes: bytes, report: Optional[Reporter] = N
     if known is not None:
         log(f"Identified: official {known.model} ({known.model_id}) firmware {known.version}, {fw_len:,} bytes")
     else:
-        log(f"WARNING: unknown firmware image ({fw_len:,} bytes), flashing because the override is enabled")
+        log(f"WARNING: unknown firmware image ({fw_len:,} bytes), flashing because the override is enabled", "warning")
 
     report.check_cancel()
     report.progress(Progress("connect", 0, 1))
@@ -270,7 +270,7 @@ def flash_firmware(bd_addr: str, fw_bytes: bytes, report: Optional[Reporter] = N
         report.progress(Progress("verify", 0, 1))
         log("Asking the headset to check firmware integrity...")
         race.request(CMD_CHECK_INTEGRITY, bytes([0x01, 0x00, storage]), timeout=20.0)
-        log("Integrity check passed.")
+        log("Integrity check passed.", "success")
         report.progress(Progress("verify", 1, 1))
 
         # Last point where cancelling leaves the running firmware untouched.
@@ -283,7 +283,7 @@ def flash_firmware(bd_addr: str, fw_bytes: bytes, report: Optional[Reporter] = N
         except (ConnectionResetError, TimeoutError, BrokenPipeError, OSError):
             log("Headset is rebooting.")
         report.progress(Progress("commit", 1, 1))
-        log("Commit accepted; the headset will reconnect with the new firmware.")
+        log("Commit accepted; the headset will reconnect with the new firmware.", "success")
         return FlashResult(known, fw_len, written_pages, seconds)
     finally:
         stop_event.set()
